@@ -10,8 +10,9 @@ description: >
   Jellyfin Web home screen. Report issues or recommend
   improvements on <a href="https://github.com/MFerretti27/HomeFusion/issues">GitHub</a>. 
 
-  Other recommended plugins: <a href="https://github.com/MFerretti27/StudioHubs">StudioHubs</a> and
-  <a href="https://github.com/MFerretti27/DailySpotlight">DailySpotlight</a>. 
+  Other recommended plugins: <a href="https://github.com/MFerretti27/StudioHubs">StudioHubs</a>,
+  <a href="https://github.com/MFerretti27/DailySpotlight">DailySpotlight</a>, and
+  <a href="https://github.com/MFerretti27/JellyfinEnhancedSearch">Jellyfin Enhanced Search</a>. 
 category: "General"
 owner: "MFerretti27"
 artifacts:
