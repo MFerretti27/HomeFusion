@@ -178,7 +178,9 @@
                     positions.forEach(function (key) { page.querySelector('#' + key).value = config[key] || 'bottom'; });
                     maxGenres.value = config.MaxGenres == null ? 0 : config.MaxGenres;
                     maxCollections.value = config.MaxCollections == null ? 0 : config.MaxCollections;
-                    return renderGenres(config.HiddenGenres);
+                    return renderGenres(config.HiddenGenres).then(function () {
+                        if (combineCheckbox.checked) applyCombinePreset();
+                    });
                 }).catch(function () { Dashboard.alert('Could not load Home Fusion settings.'); })
                     .finally(function () { Dashboard.hideLoadingMsg(); });
             });

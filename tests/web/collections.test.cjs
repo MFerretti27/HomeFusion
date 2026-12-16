@@ -8,7 +8,7 @@ const controller = readFileSync('Jellyfin.Plugin.HomeFusion/Api/HomeFusionContro
 const configuredRowOrder = [...controller.matchAll(/new \{ Key = "([^"]+)", Enabled = c\.\w+, Position = c\.\w+ \}/g)]
     .map(match => match[1]);
 
-function setup({ enabled = true, randomize = false, collections = [], items = [], position = 'bottom', otherRows = [] } = {}) {
+function setup({ enabled = true, randomize = false, collections = [], items = [], position = 'bottom', otherRows = [], filterItems = false } = {}) {
     const calls = [];
     const rows = [];
     const overlays = [];
@@ -39,7 +39,8 @@ function setup({ enabled = true, randomize = false, collections = [], items = []
                 serverId: () => 'server',
                 getItems: async (user, options) => {
                     calls.push({ user, options });
-                    return { Items: options.IncludeItemTypes === 'BoxSet' ? collections : items };
+                    return { Items: options.IncludeItemTypes === 'BoxSet' ? collections : filterItems ?
+                        items.filter(item => options.IncludeItemTypes.split(',').includes(item.Type)) : items };
                 },
                 getScaledImageUrl: (id, options) => `${id}/${options.type}`
             }
@@ -262,10 +263,9 @@ test('title counts can be configured independently for every section', () => {
 
 test('per-section title count settings default to true and are exposed by the client configuration API', () => {
     const configuration = readFileSync('Jellyfin.Plugin.HomeFusion/Configuration/PluginConfiguration.cs', 'utf8');
-    assert.match(configuration, /public bool HideGenreTitleCounts \{ get; set; \} = true;/);
-    assert.match(configuration, /public bool HideRatingTitleCounts \{ get; set; \} = true;/);
-    assert.match(configuration, /public bool HideReleaseTitleCounts \{ get; set; \} = true;/);
-    assert.match(configuration, /public bool HideCollectionTitleCounts \{ get; set; \} = true;/);
+    for (const section of ['Genre', 'Rating', 'Release', 'Collection']) {
+        assert.match(configuration, new RegExp(`public bool Hide${section}TitleCounts \\{ get => _hide${section}TitleCounts \\?\\? HideTitleCounts;`));
+    }
     assert.match(configuration, /public bool RandomizeGenres \{ get; set; \} = true;/);
     assert.match(configuration, /public bool ShowCollections \{ get; set; \} = true;/);
     assert.match(configuration, /public bool RandomizeCollections \{ get; set; \} = true;/);
@@ -459,6 +459,35 @@ test('other rows still render when the user has no collections', async () => {
     assert.equal(rows[0].attributes['data-homefusion'], 'ratings');
 });
 
+test('rows share item requests only when their movie and series filters match', async () => {
+    for (const ratingSeries of [false, true]) {
+        const { client, rows, calls, errors, cfg } = setup({
+            enabled: false,
+            filterItems: true,
+            items: [
+                { Id: 'movie', Type: 'Movie', Genres: ['Film'], CommunityRating: 9, ProductionYear: 2020 },
+                { Id: 'series', Type: 'Series', Genres: ['TV'], CommunityRating: 4, ProductionYear: 2011 }
+            ],
+            otherRows: ['genres', 'ratings', 'release'].map(Key => ({ Key, Enabled: true }))
+        });
+        Object.assign(cfg, {
+            GenreIncludeMovies: true, GenreIncludeSeries: false,
+            RatingIncludeMovies: !ratingSeries, RatingIncludeSeries: ratingSeries,
+            ReleaseIncludeMovies: true, ReleaseIncludeSeries: false
+        });
+        client.tryInject();
+        await new Promise(resolve => setImmediate(resolve));
+        assert.deepEqual(errors, []);
+        assert.deepEqual(calls.map(call => call.options.IncludeItemTypes), ratingSeries ? ['Movie', 'Series'] : ['Movie']);
+        assert.deepEqual(rows.map(row => row.attributes['data-homefusion']), ['genres', 'ratings', 'release']);
+        assert.match(rows[0].innerHTML, /Film/);
+        assert.doesNotMatch(rows[0].innerHTML, />TV</);
+        assert.match(rows[1].innerHTML, ratingSeries ? /4 Stars/ : /8 - 10 Stars/);
+        assert.match(rows[2].innerHTML, /2020/);
+        assert.doesNotMatch(rows[2].innerHTML, /2010/);
+    }
+});
+
 test('coordinates unique images across genres, ratings, release dates and collections', async () => {
     assert.deepEqual(configuredRowOrder, ['collections', 'genres', 'ratings', 'release']);
     const items = Array.from({ length: 8 }, (_, index) => ({
@@ -619,6 +648,65 @@ test('collection settings load and save through the dashboard form', async () =>
     form.submit({ preventDefault() {} });
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(saved.MaxCollections, 0);
+});
+
+test('saved genre combining is applied after genres load and before saving', async () => {
+    const html = readFileSync('Jellyfin.Plugin.HomeFusion/Configuration/configPage.html', 'utf8');
+    for (const combined of [true, false]) {
+        function element() {
+            return {
+                children: [], checked: false, _value: '', textContent: '',
+                get value() { return this._value; }, set value(value) { this._value = String(value); },
+                set innerHTML(value) { this.children = []; },
+                append(...children) { children.forEach(child => { child.parent = this; this.children.push(child); }); },
+                remove() { this.parent.children = this.parent.children.filter(child => child !== this); },
+                setAttribute() {}, addEventListener(event, listener) { this[event] = listener; },
+                querySelector(selector) { return this.querySelectorAll(selector)[0]; },
+                querySelectorAll(selector) {
+                    const descendants = this.children.flatMap(child => [child, ...child.querySelectorAll('*')]);
+                    return descendants.filter(child => selector === '*' ||
+                        (selector === '.checkboxContainer' && child.className === 'checkboxContainer') ||
+                        (selector === 'input' && child.type === 'checkbox') ||
+                        (selector === 'input:checked' && child.type === 'checkbox' && child.checked));
+                }
+            };
+        }
+        const elements = new Map([...html.matchAll(/id="([^"]+)"/g)].map(match => [match[1], element()]));
+        const page = elements.get('HomeFusionConfigPage');
+        const form = element();
+        page.querySelector = selector => selector === 'form' ? form : elements.get(selector.slice(1));
+        page.querySelectorAll = () => [];
+        const config = {
+            CombineSimilarGenres: combined, HiddenGenres: 'Action|Adventure|Drama',
+            GenreIncludeMovies: true, RatingIncludeMovies: true, ReleaseIncludeMovies: true,
+            MaxGenres: 0, MaxCollections: 0
+        };
+        let resolveGenres;
+        let saved;
+        vm.runInNewContext(html.match(/<script>([\s\S]*?)<\/script>/)[1], {
+            document: { querySelector: () => page, createElement: element },
+            Dashboard: {
+                showLoadingMsg() {}, hideLoadingMsg() {}, processPluginConfigurationUpdateResult() {},
+                alert: message => assert.fail(message)
+            },
+            ApiClient: {
+                getPluginConfiguration: async () => ({ ...config }),
+                getCurrentUserId: () => 'user', getUrl: () => 'Genres',
+                getJSON: () => new Promise(resolve => { resolveGenres = resolve; }),
+                updatePluginConfiguration: async (id, value) => { saved = value; }
+            }
+        });
+        page.pageshow();
+        await new Promise(resolve => setImmediate(resolve));
+        resolveGenres({ Items: ['Action', 'Adventure', 'Drama'].map(Name => ({ Name })) });
+        await new Promise(resolve => setImmediate(resolve));
+        const inputs = elements.get('HiddenGenresList').querySelectorAll('input');
+        assert.deepEqual(inputs.map(input => [input.value, input.checked]), combined ?
+            [['Action', false], ['Drama', true]] : [['Action', true], ['Adventure', true], ['Drama', true]]);
+        form.submit({ preventDefault() {} });
+        await new Promise(resolve => setImmediate(resolve));
+        assert.equal(saved.HiddenGenres, combined ? 'Drama' : 'Action|Adventure|Drama');
+    }
 });
 
 test('card text tweaks apply only when enabled', async () => {

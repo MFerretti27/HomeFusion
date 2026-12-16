@@ -660,11 +660,14 @@
             var enabled = config.Rows.filter(function (r) { return r.Enabled && builders[r.Key]; });
             var itemKeys = enabled.map(function (r) { return r.Key; }).filter(function (key) { return key !== 'collections'; });
             var uniqueKeys = itemKeys.filter(function (key, index) { return itemKeys.indexOf(key) === index; });
+            var loadsByFilter = {};
             var itemLoads = uniqueKeys.map(function (key) {
-                if (key === 'genres') return loadItems(config.GenreIncludeMovies, config.GenreIncludeSeries);
-                if (key === 'ratings') return loadItems(config.RatingIncludeMovies, config.RatingIncludeSeries);
-                if (key === 'release') return loadItems(config.ReleaseIncludeMovies, config.ReleaseIncludeSeries);
-                return Promise.resolve([]);
+                var prefix = key === 'genres' ? 'Genre' : key === 'ratings' ? 'Rating' : 'Release';
+                var movies = !!config[prefix + 'IncludeMovies'];
+                var series = !!config[prefix + 'IncludeSeries'];
+                var filter = movies + ',' + series;
+                if (!loadsByFilter[filter]) loadsByFilter[filter] = loadItems(movies, series);
+                return loadsByFilter[filter];
             });
             return Promise.all([Promise.all(itemLoads).then(function (sets) {
                 var map = {};
