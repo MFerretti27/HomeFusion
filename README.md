@@ -188,6 +188,8 @@ After using Jellyfin for more than seven years, here are some community plugins 
 - [StudioHubs](https://github.com/MFerretti27/StudioHubs)
 - [DailySpotlight](https://github.com/MFerretti27/DailySpotlight)
 - [Jellyfin Enhanced Search](https://github.com/MFerretti27/JellyfinEnhancedSearch)
+- [Jellyfin Enhanced](https://github.com/n00bcodr/Jellyfin-Enhanced/blob/main/README.md)
+- [Discord Notifier](https://github.com/cedev-1/jellyfin-plugin-DiscordNotifier)
 
 List of known other Great Plugins:
 [awesome-jellyfin](https://github.com/awesome-jellyfin/awesome-jellyfin)
