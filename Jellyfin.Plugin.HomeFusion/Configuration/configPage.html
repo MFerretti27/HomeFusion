@@ -213,6 +213,13 @@
                     maxCollections.focus();
                     return;
                 }
+                var maxValue = maxCollections.value.trim();
+                var limit = Number(maxValue);
+                if (!/^\d+$/.test(maxValue) || !Number.isSafeInteger(limit) || limit > 2147483647) {
+                    Dashboard.alert('Enter a whole number between 0 and 2147483647 for maximum collections.');
+                    maxCollections.focus();
+                    return;
+                }
                 Dashboard.showLoadingMsg();
                 ApiClient.getPluginConfiguration(id).then(function (config) {
                     booleans.forEach(function (key) { config[key] = page.querySelector('#' + key).checked; });
