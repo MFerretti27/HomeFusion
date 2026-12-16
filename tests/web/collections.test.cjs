@@ -556,7 +556,7 @@ test('collection settings load and save through the dashboard form', async () =>
     const cfg = { ShowCollections: true, RandomizeCollections: false, CollectionsPosition: 'after-next-up', GenreIncludeMovies: true, GenreIncludeSeries: false, RatingIncludeMovies: true, RatingIncludeSeries: true, ReleaseIncludeMovies: false, ReleaseIncludeSeries: true, HideGenreTitleCounts: true, HideRatingTitleCounts: true, HideReleaseTitleCounts: false, HideCollectionTitleCounts: true, MaxGenres: 3, MaxCollections: 2, HideCardSecondaryText: true, HideMyMediaCardText: true };
     let saved;
     const errors = [];
-    vm.runInNewContext(html.match(/<script>([\s\S]*?)<\/script>/)[1], {
+    vm.runInNewContext(html.match(/<script>([\s\S]*?)<\/script>/i)[1], {
         document: { querySelector: () => page },
         Dashboard: {
             showLoadingMsg() {}, hideLoadingMsg() {}, processPluginConfigurationUpdateResult() {},
