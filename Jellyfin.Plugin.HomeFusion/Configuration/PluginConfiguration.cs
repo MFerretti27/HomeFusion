@@ -4,8 +4,11 @@ namespace Jellyfin.Plugin.HomeFusion.Configuration;
 
 public sealed class PluginConfiguration : BasePluginConfiguration
 {
+    public bool Enabled { get; set; } = true;
     public bool ShowGenres { get; set; } = true;
-    public bool RandomizeGenres { get; set; }
+    public bool RandomizeGenres { get; set; } = true;
+    public int MaxGenres { get; set; }
+    public bool CombineSimilarGenres { get; set; }
 
     public string HiddenGenres { get; set; } = string.Empty;
     public string GenresPosition { get; set; } = "bottom";
@@ -13,13 +16,21 @@ public sealed class PluginConfiguration : BasePluginConfiguration
     public string RatingsPosition { get; set; } = "bottom";
     public bool ShowReleaseDates { get; set; } = true;
     public string ReleaseDatesPosition { get; set; } = "bottom";
-    public bool ShowCollections { get; set; }
-    public bool RandomizeCollections { get; set; }
+    public bool ShowCollections { get; set; } = true;
+    public bool RandomizeCollections { get; set; } = true;
     public int MaxCollections { get; set; }
     public string CollectionsPosition { get; set; } = "bottom";
-    public bool IncludeMovies { get; set; } = true;
-    public bool IncludeSeries { get; set; }
-    public bool HideTitleCounts { get; set; }
+    public bool GenreIncludeMovies { get; set; } = true;
+    public bool GenreIncludeSeries { get; set; }
+    public bool RatingIncludeMovies { get; set; } = true;
+    public bool RatingIncludeSeries { get; set; }
+    public bool ReleaseIncludeMovies { get; set; } = true;
+    public bool ReleaseIncludeSeries { get; set; }
+    public bool HideGenreTitleCounts { get; set; } = true;
+    public bool HideRatingTitleCounts { get; set; } = true;
+    public bool HideReleaseTitleCounts { get; set; } = true;
+    public bool HideCollectionTitleCounts { get; set; } = true;
+    public bool HideTitleCounts { get; set; } = true;
     public bool HideSyncPlay { get; set; }
     public bool HideCast { get; set; }
     public bool RoundedPosters { get; set; }

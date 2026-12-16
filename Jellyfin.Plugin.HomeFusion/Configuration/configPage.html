@@ -7,6 +7,10 @@
         <h2>Home Fusion</h2>
         <p>Browse your library by genre, rating, release date and collection from the home screen.</p>
         <form id="HomeFusionConfigForm">
+            <fieldset class="verticalSection verticalSection-extrabottompadding hf-section">
+                <legend><h3 class="sectionTitle">Plugin</h3></legend>
+                <div class="checkboxContainer"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="Enabled"><span>Enable Home Fusion</span></label><div class="fieldDescription">When unchecked, Home Fusion rows and interface tweaks are disabled.</div></div>
+            </fieldset>
             <template id="HomeFusionPositionOptions">
                 <option value="top">At top of Home</option>
                 <option value="after-my-media">After My Media</option>
@@ -26,6 +30,12 @@
                 <div class="checkboxContainer"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="ShowGenres"><span>Show Genres row</span></label></div>
                 <div class="selectContainer"><label class="selectLabel" for="GenresPosition">Position</label><select is="emby-select" id="GenresPosition" class="hfPosition"></select></div>
                 <div class="checkboxContainer"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="RandomizeGenres"><span>Randomize order of genre cards</span></label><div class="fieldDescription">Shuffles the genre cards each time Home loads. Otherwise genres are sorted by number of titles.</div></div>
+                <div class="checkboxContainer"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="HideGenreTitleCounts"><span>Hide genre card title counts</span></label></div>
+                <div class="checkboxContainer"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="GenreIncludeMovies"><span>Include movies</span></label></div>
+                <div class="checkboxContainer"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="GenreIncludeSeries"><span>Include TV shows</span></label></div>
+                <div class="inputContainer"><label class="inputLabel" for="MaxGenres">Maximum Genre Cards on Home</label><input is="emby-input" type="number" id="MaxGenres" min="0" max="2147483647" step="1" required><div class="fieldDescription">Use 0 for no limit. View all always shows every visible genre card.</div></div>
+                <div class="checkboxContainer"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="CombineSimilarGenres"><span>Combine similar genres</span></label><div class="fieldDescription">Combines Action/Adventure, Science Fiction variants, and War &amp; Politics. Source variants become hidden; parents remain visible.</div></div>
+                <button is="emby-button" type="button" id="RestoreIndividualGenres" class="raised" style="margin-top:.5em;"><span>Restore individual Genres</span></button>
             </fieldset>
 
             <fieldset class="verticalSection verticalSection-extrabottompadding hf-section">
@@ -39,6 +49,9 @@
                 <div class="fieldDescription">Top 50, 8 - 10 Stars, 7, 6, 5, 4 Stars and 1 - 3 Stars.</div>
                 <div class="checkboxContainer"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="ShowRatings"><span>Show Ratings row</span></label></div>
                 <div class="selectContainer"><label class="selectLabel" for="RatingsPosition">Position</label><select is="emby-select" id="RatingsPosition" class="hfPosition"></select></div>
+                <div class="checkboxContainer"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="HideRatingTitleCounts"><span>Hide rating card title counts</span></label></div>
+                <div class="checkboxContainer"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="RatingIncludeMovies"><span>Include movies</span></label></div>
+                <div class="checkboxContainer"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="RatingIncludeSeries"><span>Include TV shows</span></label></div>
             </fieldset>
 
             <fieldset class="verticalSection verticalSection-extrabottompadding hf-section">
@@ -46,6 +59,9 @@
                 <div class="fieldDescription">Latest titles, then each decade found in your library.</div>
                 <div class="checkboxContainer"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="ShowReleaseDates"><span>Show Release Date row</span></label></div>
                 <div class="selectContainer"><label class="selectLabel" for="ReleaseDatesPosition">Position</label><select is="emby-select" id="ReleaseDatesPosition" class="hfPosition"></select></div>
+                <div class="checkboxContainer"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="HideReleaseTitleCounts"><span>Hide release date card title counts</span></label></div>
+                <div class="checkboxContainer"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="ReleaseIncludeMovies"><span>Include movies</span></label></div>
+                <div class="checkboxContainer"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="ReleaseIncludeSeries"><span>Include TV shows</span></label></div>
             </fieldset>
 
             <fieldset class="verticalSection verticalSection-extrabottompadding hf-section">
@@ -54,17 +70,10 @@
                 <div class="checkboxContainer"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="ShowCollections"><span>Show Collections row</span></label></div>
                 <div class="selectContainer"><label class="selectLabel" for="CollectionsPosition">Position</label><select is="emby-select" id="CollectionsPosition" class="hfPosition"></select></div>
                 <div class="checkboxContainer"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="RandomizeCollections"><span>Randomize order of collection cards</span></label><div class="fieldDescription">Shuffles the collection cards each time Home loads. Otherwise collections are sorted by name.</div></div>
-                <div class="inputContainer"><label class="inputLabel" for="MaxCollections">Maximum collections on Home</label><input is="emby-input" type="number" id="MaxCollections" min="0" max="2147483647" step="1" required><div class="fieldDescription">Use 0 for no limit. View all always shows every collection.</div></div>
+                <div class="inputContainer"><label class="inputLabel" for="MaxCollections">Maximum Collection Cards on Home</label><input is="emby-input" type="number" id="MaxCollections" min="0" max="2147483647" step="1" required><div class="fieldDescription">Use 0 for no limit. View all always shows every collection card.</div></div>
+                <div class="checkboxContainer"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="HideCollectionTitleCounts"><span>Hide collection card title counts</span></label></div>
             </fieldset>
 
-            <fieldset class="verticalSection verticalSection-extrabottompadding hf-section">
-                <legend><h3 class="sectionTitle">Content</h3></legend>
-                <div class="fieldDescription">Which library items the Genres, Ratings and Release Date rows are built from. Collections are loaded separately for the current user.</div>
-                <div id="MediaTypeError" class="fieldDescription" role="alert" style="color: #e53935" hidden>Select at least one: movies or series.</div>
-                <div class="checkboxContainer"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="IncludeMovies"><span>Include movies</span></label></div>
-                <div class="checkboxContainer"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="IncludeSeries"><span>Include series</span></label></div>
-                <div class="checkboxContainer"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="HideTitleCounts"><span>Hide title counts on cards</span></label><div class="fieldDescription">Hides the number of titles in Collections, Genres, Ratings and Release Date cards.</div></div>
-            </fieldset>
             <fieldset class="verticalSection verticalSection-extrabottompadding hf-section">
                 <legend><h3 class="sectionTitle">Interface tweaks</h3></legend>
                 <div class="fieldDescription">Clean up annoying Jellyfin Web items. Applies to all users after a page refresh.</div>
@@ -86,22 +95,40 @@
         (function () {
             var id = '8c6f0a52-3b5e-4d8a-9a3e-6a1f2b7c4d10';
             var page = document.querySelector('#HomeFusionConfigPage');
-            var booleans = ['ShowGenres', 'RandomizeGenres', 'ShowRatings', 'ShowReleaseDates', 'ShowCollections', 'RandomizeCollections', 'IncludeMovies', 'IncludeSeries', 'HideTitleCounts', 'HideSyncPlay', 'HideCast', 'RoundedPosters', 'HideMyMediaTitle', 'HideCardSecondaryText', 'HideMyMediaCardText'];
+            var booleans = ['Enabled', 'ShowGenres', 'RandomizeGenres', 'HideGenreTitleCounts', 'GenreIncludeMovies', 'GenreIncludeSeries', 'CombineSimilarGenres', 'ShowRatings', 'HideRatingTitleCounts', 'RatingIncludeMovies', 'RatingIncludeSeries', 'ShowReleaseDates', 'HideReleaseTitleCounts', 'ReleaseIncludeMovies', 'ReleaseIncludeSeries', 'ShowCollections', 'RandomizeCollections', 'HideCollectionTitleCounts', 'HideSyncPlay', 'HideCast', 'RoundedPosters', 'HideMyMediaTitle', 'HideCardSecondaryText', 'HideMyMediaCardText'];
             var positions = ['GenresPosition', 'RatingsPosition', 'ReleaseDatesPosition', 'CollectionsPosition'];
             var options = page.querySelector('#HomeFusionPositionOptions');
             page.querySelectorAll('.hfPosition').forEach(function (select) {
                 select.append(options.content.cloneNode(true));
             });
-            var includeMovies = page.querySelector('#IncludeMovies');
-            var includeSeries = page.querySelector('#IncludeSeries');
+            var maxGenres = page.querySelector('#MaxGenres');
             var maxCollections = page.querySelector('#MaxCollections');
-            var mediaTypeError = page.querySelector('#MediaTypeError');
-            [includeMovies, includeSeries].forEach(function (checkbox) {
-                checkbox.addEventListener('change', function () {
-                    if (includeMovies.checked || includeSeries.checked) mediaTypeError.hidden = true;
-                });
-            });
             var genreList = page.querySelector('#HiddenGenresList');
+            var combineGroups = [
+                { parent: 'Action', sources: ['Action', 'Action & Adventure', 'Adventure'] },
+                { parent: 'Science Fiction', sources: ['Science Fiction', 'Science-Fiction', 'Sci-Fi & Fantasy', 'Sci Fi'] },
+                { parent: 'War', sources: ['War', 'War & Politics'] }
+            ];
+            function setGenreHidden(name, hidden) {
+                Array.prototype.forEach.call(genreList.querySelectorAll('input'), function (input) {
+                    if (input.value.toLowerCase() === name.toLowerCase()) input.checked = hidden;
+                });
+            }
+            function applyCombinePreset() {
+                combineGroups.forEach(function (group) {
+                    setGenreHidden(group.parent, false);
+                    group.sources.forEach(function (source) {
+                        if (source.toLowerCase() !== group.parent.toLowerCase()) setGenreHidden(source, true);
+                    });
+                });
+            }
+            function restoreIndividualGenres() {
+                page.querySelector('#CombineSimilarGenres').checked = false;
+                combineGroups.forEach(function (group) {
+                    group.sources.forEach(function (source) { setGenreHidden(source, false); });
+                    setGenreHidden(group.parent, false);
+                });
+            }
             function renderGenres(hidden) {
                 var selected = (hidden || '').split('|').filter(Boolean);
                 return ApiClient.getJSON(ApiClient.getUrl('Genres', {
@@ -129,11 +156,18 @@
                     if (!names.length) genreList.textContent = 'No genres found in your library.';
                 });
             }
+            var combineCheckbox = page.querySelector('#CombineSimilarGenres');
+            var restoreButton = page.querySelector('#RestoreIndividualGenres');
+            combineCheckbox.addEventListener('change', function () {
+                if (combineCheckbox.checked) applyCombinePreset();
+            });
+            restoreButton.addEventListener('click', restoreIndividualGenres);
             page.addEventListener('pageshow', function () {
                 Dashboard.showLoadingMsg();
                 ApiClient.getPluginConfiguration(id).then(function (config) {
                     booleans.forEach(function (key) { page.querySelector('#' + key).checked = config[key]; });
                     positions.forEach(function (key) { page.querySelector('#' + key).value = config[key] || 'bottom'; });
+                    maxGenres.value = config.MaxGenres == null ? 0 : config.MaxGenres;
                     maxCollections.value = config.MaxCollections == null ? 0 : config.MaxCollections;
                     return renderGenres(config.HiddenGenres);
                 }).catch(function () { Dashboard.alert('Could not load Home Fusion settings.'); })
@@ -141,15 +175,32 @@
             });
             page.querySelector('form').addEventListener('submit', function (event) {
                 event.preventDefault();
-                if (!includeMovies.checked && !includeSeries.checked) {
-                    mediaTypeError.hidden = false;
-                    includeMovies.focus();
+                var sectionTypes = [
+                    { name: 'Genres', movies: 'GenreIncludeMovies', series: 'GenreIncludeSeries' },
+                    { name: 'Ratings', movies: 'RatingIncludeMovies', series: 'RatingIncludeSeries' },
+                    { name: 'Release Date', movies: 'ReleaseIncludeMovies', series: 'ReleaseIncludeSeries' }
+                ];
+                for (var i = 0; i < sectionTypes.length; i++) {
+                    var section = sectionTypes[i];
+                    var movies = page.querySelector('#' + section.movies);
+                    var series = page.querySelector('#' + section.series);
+                    if (!movies.checked && !series.checked) {
+                        Dashboard.alert('Select at least one type for the ' + section.name + ' row: movies or TV shows.');
+                        movies.focus();
+                        return;
+                    }
+                }
+                var maxGenresValue = maxGenres.value.trim();
+                var genreLimit = Number(maxGenresValue);
+                if (!/^\d+$/.test(maxGenresValue) || !Number.isSafeInteger(genreLimit) || genreLimit > 2147483647) {
+                    Dashboard.alert('Enter a whole number between 0 and 2147483647 for maximum genre cards.');
+                    maxGenres.focus();
                     return;
                 }
-                var maxValue = maxCollections.value.trim();
-                var limit = Number(maxValue);
-                if (!/^\d+$/.test(maxValue) || !Number.isSafeInteger(limit) || limit > 2147483647) {
-                    Dashboard.alert('Enter a whole number between 0 and 2147483647 for maximum collections.');
+                var maxCollectionsValue = maxCollections.value.trim();
+                var collectionLimit = Number(maxCollectionsValue);
+                if (!/^\d+$/.test(maxCollectionsValue) || !Number.isSafeInteger(collectionLimit) || collectionLimit > 2147483647) {
+                    Dashboard.alert('Enter a whole number between 0 and 2147483647 for maximum collection cards.');
                     maxCollections.focus();
                     return;
                 }
@@ -157,7 +208,8 @@
                 ApiClient.getPluginConfiguration(id).then(function (config) {
                     booleans.forEach(function (key) { config[key] = page.querySelector('#' + key).checked; });
                     positions.forEach(function (key) { config[key] = page.querySelector('#' + key).value; });
-                    config.MaxCollections = limit;
+                    config.MaxGenres = genreLimit;
+                    config.MaxCollections = collectionLimit;
                     config.HiddenGenres = Array.prototype.map.call(
                         genreList.querySelectorAll('input:checked'), function (c) { return c.value; }).join('|');
                     return ApiClient.updatePluginConfiguration(id, config);
