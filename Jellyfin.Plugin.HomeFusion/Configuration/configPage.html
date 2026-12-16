@@ -34,8 +34,7 @@
                 <div class="checkboxContainer"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="GenreIncludeMovies"><span>Include movies</span></label></div>
                 <div class="checkboxContainer"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="GenreIncludeSeries"><span>Include TV shows</span></label></div>
                 <div class="inputContainer"><label class="inputLabel" for="MaxGenres">Maximum Genre Cards on Home</label><input is="emby-input" type="number" id="MaxGenres" min="0" max="2147483647" step="1" required><div class="fieldDescription">Use 0 for no limit. View all always shows every visible genre card.</div></div>
-                <div class="checkboxContainer"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="CombineSimilarGenres"><span>Combine similar genres</span></label><div class="fieldDescription">Combines Action/Adventure, Science Fiction variants, and War &amp; Politics. Source variants become hidden; parents remain visible.</div></div>
-                <button is="emby-button" type="button" id="RestoreIndividualGenres" class="raised" style="margin-top:.5em;"><span>Restore individual Genres</span></button>
+                <div class="checkboxContainer"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="CombineSimilarGenres"><span>Combine similar genres</span></label><div class="fieldDescription">Combines Action/Adventure, Science Fiction variants, and War &amp; Politics. Source variants are removed from the hidden list; uncheck to restore individual genres.</div></div>
             </fieldset>
 
             <fieldset class="verticalSection verticalSection-extrabottompadding hf-section">
@@ -114,20 +113,28 @@
                     if (input.value.toLowerCase() === name.toLowerCase()) input.checked = hidden;
                 });
             }
+            function removeCombinedGenreEntries() {
+                var combinedSources = [];
+                combineGroups.forEach(function (group) {
+                    group.sources.forEach(function (source) {
+                        if (source.toLowerCase() !== group.parent.toLowerCase()) combinedSources.push(source.toLowerCase());
+                    });
+                });
+                Array.prototype.forEach.call(genreList.querySelectorAll('.checkboxContainer'), function (container) {
+                    var input = container.querySelector('input');
+                    if (input && combinedSources.indexOf(input.value.toLowerCase()) >= 0) container.remove();
+                });
+            }
             function applyCombinePreset() {
                 combineGroups.forEach(function (group) {
                     setGenreHidden(group.parent, false);
-                    group.sources.forEach(function (source) {
-                        if (source.toLowerCase() !== group.parent.toLowerCase()) setGenreHidden(source, true);
-                    });
                 });
+                removeCombinedGenreEntries();
             }
             function restoreIndividualGenres() {
-                page.querySelector('#CombineSimilarGenres').checked = false;
-                combineGroups.forEach(function (group) {
-                    group.sources.forEach(function (source) { setGenreHidden(source, false); });
-                    setGenreHidden(group.parent, false);
-                });
+                var hidden = Array.prototype.map.call(
+                    genreList.querySelectorAll('input:checked'), function (input) { return input.value; }).join('|');
+                renderGenres(hidden);
             }
             function renderGenres(hidden) {
                 var selected = (hidden || '').split('|').filter(Boolean);
@@ -157,11 +164,13 @@
                 });
             }
             var combineCheckbox = page.querySelector('#CombineSimilarGenres');
-            var restoreButton = page.querySelector('#RestoreIndividualGenres');
             combineCheckbox.addEventListener('change', function () {
-                if (combineCheckbox.checked) applyCombinePreset();
+                if (combineCheckbox.checked) {
+                    applyCombinePreset();
+                } else {
+                    restoreIndividualGenres();
+                }
             });
-            restoreButton.addEventListener('click', restoreIndividualGenres);
             page.addEventListener('pageshow', function () {
                 Dashboard.showLoadingMsg();
                 ApiClient.getPluginConfiguration(id).then(function (config) {

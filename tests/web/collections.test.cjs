@@ -74,7 +74,7 @@ function setup({ enabled = true, randomize = false, collections = [], items = []
         findSections = function () { return testSections; };
         applyTweaks = function () {};
         injectStyles = function () {};
-        globalThis.client = { loadCollections, collectionCategories, genreCategories, rowElement, openCategory, tryInject, placeRow };
+        globalThis.client = { loadCollections, collectionCategories, genreCategories, rowElement, openCategory, openCategoryGrid, tryInject, placeRow };
     })();`, context);
     return { client: context.client, calls, rows, overlays, errors, cfg, timers, windowListeners };
 }
@@ -328,13 +328,46 @@ test('combine similar genres merges variant items into parent cards', () => {
     assert.equal(cats.find(cat => cat.name === 'War').items.length, 1);
 });
 
+test('combining genres removes source entries and unchecking restores individual genres', () => {
+    const html = readFileSync('Jellyfin.Plugin.HomeFusion/Configuration/configPage.html', 'utf8');
+    assert.match(html, /function removeCombinedGenreEntries\(\)/);
+    assert.match(html, /container\.remove\(\)/);
+    assert.match(html, /function restoreIndividualGenres\(\)/);
+    assert.match(html, /if \(combineCheckbox\.checked\)/);
+    assert.match(html, /else \{[\s\S]*restoreIndividualGenres\(\)/);
+    assert.doesNotMatch(html, /RestoreIndividualGenres|Restore individual Genres/);
+});
+
 test('combining genres is configurable and can be restored', () => {
     const configuration = readFileSync('Jellyfin.Plugin.HomeFusion/Configuration/PluginConfiguration.cs', 'utf8');
     assert.match(configuration, /public bool CombineSimilarGenres \{ get; set; \}/);
     assert.match(controller, /c\.CombineSimilarGenres/);
     const html = readFileSync('Jellyfin.Plugin.HomeFusion/Configuration/configPage.html', 'utf8');
     assert.match(html, /id="CombineSimilarGenres"/);
-    assert.match(html, /id="RestoreIndividualGenres"/);
+    assert.doesNotMatch(html, /RestoreIndividualGenres|Restore individual Genres/);
+});
+
+test('View all genre cards open their matching title grid', () => {
+    const { client, overlays } = setup();
+    const cats = [
+        { name: 'Action', items: [{ Id: 'action-movie', Name: 'Action Movie', Type: 'Movie' }] },
+        { name: 'Comedy', items: [{ Id: 'comedy-movie', Name: 'Comedy Movie', Type: 'Movie' }] }
+    ];
+    client.rowElement('genres', 'Genres', cats);
+
+    const gridClick = client.openCategoryGrid;
+    gridClick('Genres', cats, [], true, false);
+    const grid = overlays[0];
+    const genreCard = { getAttribute: () => '1' };
+    grid.gridListener({
+        target: { closest: selector => selector === '[data-hf-index]' ? genreCard : null },
+        preventDefault() {},
+        stopPropagation() {}
+    });
+
+    assert.equal(overlays.length, 2);
+    assert.match(overlays[1].innerHTML, /Genres: Comedy/);
+    assert.match(overlays[1].innerHTML, /Comedy Movie/);
 });
 
 test('genre limit applies only to the home row and preserves all cards in View all', () => {

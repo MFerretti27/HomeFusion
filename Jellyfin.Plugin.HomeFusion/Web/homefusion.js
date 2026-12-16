@@ -304,6 +304,15 @@
         function close() { overlay.remove(); window.removeEventListener('hashchange', close); }
         overlay.querySelector('.hf-close').addEventListener('click', close);
         overlay.querySelector('.hf-grid').addEventListener('click', function (e) {
+            var card = e.target.closest('[data-hf-index]');
+            if (!portrait && card) {
+                e.preventDefault();
+                e.stopPropagation();
+                var index = parseInt(card.getAttribute('data-hf-index'), 10);
+                var category = categories[index];
+                if (category) openCategory(title + ': ' + category.name, category.items);
+                return;
+            }
             if (e.target.closest('a')) setTimeout(close, 0);
         }, true);
         window.addEventListener('hashchange', close);
