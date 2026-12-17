@@ -5,12 +5,26 @@
 </p>
 
 <p align="center">
+	<img src="https://img.shields.io/badge/Jellyfin-12.4-AA5CC3?logo=jellyfin&amp;logoColor=white&amp;labelColor=black" alt="Targets Jellyfin 12.4">
+	<img src="https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&amp;logoColor=white&amp;labelColor=black" alt="Built for .NET 10">
 	<a href="https://github.com/MFerretti27/HomeFusion/actions/workflows/ci.yml">
-		<img src="https://github.com/MFerretti27/HomeFusion/actions/workflows/ci.yml/badge.svg" alt="Build and test status">
+		<img src="https://img.shields.io/github/actions/workflow/status/MFerretti27/HomeFusion/ci.yml?branch=main&amp;label=checks&amp;logo=github&amp;labelColor=black" alt="Checks on main">
 	</a>
 	<a href="https://github.com/MFerretti27/HomeFusion/releases">
-		<img src="https://img.shields.io/github/downloads/MFerretti27/HomeFusion/total?label=release%20downloads&amp;color=00a4dc" alt="Total GitHub release asset downloads">
+		<img src="https://img.shields.io/github/downloads/MFerretti27/HomeFusion/total?label=downloads&amp;logo=github&amp;labelColor=black&amp;color=00B3A4" alt="Total GitHub release downloads">
 	</a>
+	<a href="https://github.com/MFerretti27/HomeFusion/commits/main/">
+		<img src="https://img.shields.io/github/last-commit/MFerretti27/HomeFusion/main?label=updated&amp;labelColor=black&amp;color=00A4DC" alt="Last commit on main">
+	</a>
+</p>
+
+<p align="center">
+	<a href="#install">Install</a> ·
+	<a href="#screenshots">Screenshots</a> ·
+	<a href="#settings">Settings</a> ·
+	<a href="#development">Development</a> ·
+	<a href="#recommended-plugins">Recommended plugins</a> ·
+	<a href="#support">Support</a>
 </p>
 
 Jellyfin that adds four configurable card rows to the Jellyfin Web home screen:
@@ -68,6 +82,21 @@ npm run build:plugin            # tests + versioned ZIP + manifest preview in ar
 dotnet test tests/HomeFusion.Tests/HomeFusion.Tests.csproj
 ```
 
-## Releasing
+## Recommended plugins
 
-Push a `vX.Y.Z` tag, or run the **Publish Jellyfin plugin** workflow manually (optionally with a version; otherwise the patch version is bumped). The workflow tests, builds `HomeFusion_X.Y.Z.zip`, generates `manifest.json` and publishes a GitHub release. The manifest includes all published stable releases, using each release's existing manifest and ZIP; it fails if either asset or its version metadata is missing. Drafts and prereleases are excluded. Existing release assets are not changed, so catalog updates appear after the next release is published. The local build produces a single-version manifest preview.
+After using Jellyfin for more than seven years, here are some community plugins and projects I recommend for customizing your setup:
+
+- [StudioHubs](https://github.com/MFerretti27/StudioHubs)
+- [DailySpotlight](https://github.com/MFerretti27/DailySpotlight)
+- [HomeFusion](https://github.com/MFerretti27/HomeFusion)
+- [Jellyfin Enhanced Search](https://github.com/MFerretti27/JellyfinEnhancedSearch)
+- [Jellyfin Enhanced](https://github.com/n00bcodr/Jellyfin-Enhanced/blob/main/README.md)
+- [Discord Notifier](https://github.com/cedev-1/jellyfin-plugin-DiscordNotifier)
+
+List of known other Great Plugins:
+[awesome-jellyfin](https://github.com/awesome-jellyfin/awesome-jellyfin)
+
+## Support
+
+- **Issues:** [GitHub Issues](../../issues)
+- **Community:** [Jellyfin Forums](https://forum.jellyfin.org/)
