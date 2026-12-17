@@ -23,7 +23,7 @@
   <a href="#building-from-source">Building from source</a>
 </p>
 
-## What does it do?
+Jellyfin that adds four configurable card rows to the Jellyfin Web home screen:
 
 HomeFusion adds configurable card rows to the Jellyfin Web home screen. It uses Jellyfin's native overflow card layout and coordinates artwork across enabled rows.
 
@@ -39,43 +39,16 @@ Cards across enabled rows coordinate artwork selection to maximize unique images
 > [!IMPORTANT]
 > HomeFusion targets **Jellyfin 12.4 / .NET 10** and modifies the classic Jellyfin Web home screen. Native mobile and TV apps are not modified. Compatibility with older Jellyfin releases is not guaranteed.
 
-## Installation
-
-### Plugin catalog
-
 1. Open **Dashboard > Plugins > Repositories** in Jellyfin.
-2. Add a repository named **HomeFusion** with this URL:
+2. Add a repository with this URL:
 
    ```text
-   https://github.com/MFerretti27/HomeFusion/releases/latest/download/manifest.json
+   https://raw.githubusercontent.com/MFerretti27/JellyfinPluginManifest/main/manifest.json
    ```
 
 3. Open **Catalog**, find **HomeFusion**, and install it.
 4. Restart Jellyfin, refresh Jellyfin Web, and open Home.
 5. Open **Dashboard > Plugins > HomeFusion** to configure it.
-
-### Manual installation
-
-1. Download `HomeFusion_X.Y.Z.zip` from [Releases](https://github.com/MFerretti27/HomeFusion/releases), or build it from source.
-2. Stop Jellyfin.
-3. Copy only `Jellyfin.Plugin.HomeFusion.dll` into a plugin folder such as:
-
-   ```text
-   /config/plugins/HomeFusion_1.0.0.0/
-   ```
-
-   Use the plugin assembly version from the downloaded release; it is commonly `HomeFusion_X.Y.Z.0`. Do not copy Jellyfin dependency DLLs.
-4. Start Jellyfin and refresh Jellyfin Web.
-
-## Using HomeFusion
-
-HomeFusion injects its own rows automatically; native Jellyfin clients are not modified.
-
-- Click a **Genre**, **Rating**, or **Release Date** card to open matching library items in a grid.
-- Click a **Collection** card to open its Jellyfin details page.
-- Click the chevron beside **Genres** or **Collections** to open every card for that row in a grid.
-- Use the row's scroll arrows to browse additional cards on Home.
-- Rows sharing a position appear in this order: Collections, Genres, Ratings, Release Date.
 
 ## Screenshots
 
