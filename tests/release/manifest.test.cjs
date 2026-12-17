@@ -23,10 +23,8 @@ test('generates a Jellyfin repository array with pinned asset URL, ABI and exact
     assert.equal(manifest.length, 1);
     assert.equal(manifest[0].guid, '8c6f0a52-3b5e-4d8a-9a3e-6a1f2b7c4d10');
     assert.equal(manifest[0].imageUrl, 'https://github.com/MFerretti27/HomeFusion/releases/download/v1.2.3/homefusion.png');
-    assert.match(manifest[0].description, /HomeFusion\/issues/);
-    assert.match(manifest[0].description, /StudioHubs/);
-    assert.match(manifest[0].description, /DailySpotlight/);
-    assert.match(manifest[0].description, /JellyfinEnhancedSearch/);
+    assert.match(manifest[0].description, /Report issues or recommend improvements: https:\/\/github\.com\/MFerretti27\/HomeFusion\/issues/);
+    assert.doesNotMatch(manifest[0].description, /<a\b|Other recommended plugins/);
     const release = manifest[0].versions[0];
     assert.equal(release.version, '1.2.3.0');
     assert.equal(release.targetAbi, '12.4.0.0');
