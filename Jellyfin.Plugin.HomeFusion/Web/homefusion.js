@@ -573,6 +573,7 @@
     }
 
     var building = false;
+    var loadingConfig = false;
 
     function findSections() {
         var home = document.querySelector('#indexPage:not(.hide) #homeTab:not(.hide)') ||
@@ -625,8 +626,10 @@
 
     function tryInject() {
         var c = api();
-        if (building || !c || !c.getCurrentUserId || !c.getCurrentUserId() || !c.accessToken || !c.accessToken()) return;
+        if (building || loadingConfig || !c || !c.getCurrentUserId || !c.getCurrentUserId() || !c.accessToken || !c.accessToken()) return;
+        loadingConfig = true;
         loadConfig().then(function (cfg) {
+            loadingConfig = false;
             if (!cfg.Enabled) {
                 document.querySelectorAll('[' + ROW_ATTR + ']').forEach(function (row) { row.remove(); });
                 var style = document.getElementById('hf-tweaks');
@@ -638,7 +641,7 @@
             applyTweaks();
             markMovieYears();
             injectConfiguredRows();
-        }, function () {});
+        }, function () { loadingConfig = false; });
     }
 
     function injectConfiguredRows() {

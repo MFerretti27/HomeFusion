@@ -8,7 +8,7 @@ const controller = readFileSync('Jellyfin.Plugin.HomeFusion/Api/HomeFusionContro
 const configuredRowOrder = [...controller.matchAll(/new \{ Key = "([^"]+)", Enabled = c\.\w+, Position = c\.\w+ \}/g)]
     .map(match => match[1]);
 
-function setup({ enabled = true, randomize = false, collections = [], items = [], position = 'bottom', otherRows = [], filterItems = false } = {}) {
+function setup({ enabled = true, randomize = false, collections = [], items = [], position = 'bottom', otherRows = [], filterItems = false, configRequest, itemRequest } = {}) {
     const calls = [];
     const rows = [];
     const overlays = [];
@@ -37,8 +37,11 @@ function setup({ enabled = true, randomize = false, collections = [], items = []
                 getCurrentUserId: () => 'user',
                 accessToken: () => 'token',
                 serverId: () => 'server',
+                getUrl: path => path,
+                ajax: () => configRequest(cfg),
                 getItems: async (user, options) => {
                     calls.push({ user, options });
+                    if (itemRequest) return itemRequest();
                     return { Items: options.IncludeItemTypes === 'BoxSet' ? collections : filterItems ?
                         items.filter(item => options.IncludeItemTypes.split(',').includes(item.Type)) : items };
                 },
@@ -68,7 +71,7 @@ function setup({ enabled = true, randomize = false, collections = [], items = []
         requestAnimationFrame() {},
         Math: Object.assign(Object.create(Math), { random: () => 0 })
     });
-    context.testConfig = cfg;
+    context.testConfig = configRequest ? null : cfg;
     context.testSections = sections;
     vm.runInContext(source.slice(0, source.indexOf('    new MutationObserver')) + `
         config = testConfig;
@@ -196,6 +199,44 @@ test('configured collection limit is applied during home injection', async () =>
         preventDefault() {}, stopPropagation() {}
     });
     assert.equal((overlays[0].innerHTML.match(/overflowPortraitCard/g) || []).length, collections.length);
+});
+
+test('only one injection runs while configuration and items are loading', async () => {
+    let resolveConfig, resolveItems;
+    let configCalls = 0;
+    const configPromise = new Promise(resolve => { resolveConfig = resolve; });
+    const itemPromise = new Promise(resolve => { resolveItems = resolve; });
+    const { client, cfg, calls, rows, errors } = setup({
+        configRequest: () => { configCalls++; return configPromise; },
+        itemRequest: () => itemPromise
+    });
+    client.tryInject();
+    client.tryInject();
+    assert.equal(configCalls, 1);
+    resolveConfig(cfg);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(calls.length, 1);
+    client.tryInject();
+    assert.equal(configCalls, 1);
+    assert.equal(calls.length, 1);
+    resolveItems({ Items: collections });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(errors, []);
+    assert.equal(rows.length, 1);
+});
+
+test('retries configuration after a failed request', async () => {
+    let configCalls = 0;
+    const { client, rows } = setup({
+        collections,
+        configRequest: cfg => ++configCalls === 1 ? Promise.reject(new Error('unavailable')) : Promise.resolve(cfg)
+    });
+    client.tryInject();
+    await new Promise(resolve => setImmediate(resolve));
+    client.tryInject();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(configCalls, 2);
+    assert.equal(rows.length, 1);
 });
 
 test('renders collection names below the artwork with child counts and native details links', () => {
