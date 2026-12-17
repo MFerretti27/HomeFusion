@@ -41,7 +41,7 @@ Cards across enabled rows coordinate artwork selection to maximize unique images
 > [!IMPORTANT]
 > HomeFusion targets **Jellyfin 12.4 / .NET 10** and modifies the classic Jellyfin Web home screen. Native mobile and TV apps are not modified. Compatibility with older Jellyfin releases is not guaranteed.
 
-## Installation
+## Install
 
 1. Open **Dashboard > Plugins > Repositories** in Jellyfin.
 2. Add a repository with this URL:
