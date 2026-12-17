@@ -15,20 +15,6 @@
 </p>
 
 <p align="center">
-	<img src="https://img.shields.io/badge/Jellyfin-12.4-AA5CC3?logo=jellyfin&amp;logoColor=white&amp;labelColor=black" alt="Targets Jellyfin 12.4">
-	<img src="https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&amp;logoColor=white&amp;labelColor=black" alt="Built for .NET 10">
-	<a href="https://github.com/MFerretti27/HomeFusion/actions/workflows/ci.yml">
-		<img src="https://img.shields.io/github/actions/workflow/status/MFerretti27/HomeFusion/ci.yml?branch=main&amp;label=checks&amp;logo=github&amp;labelColor=black" alt="Checks on main">
-	</a>
-	<a href="https://github.com/MFerretti27/HomeFusion/releases">
-		<img src="https://img.shields.io/github/downloads/MFerretti27/HomeFusion/total?label=downloads&amp;logo=github&amp;labelColor=black&amp;color=00B3A4" alt="Total GitHub release downloads">
-	</a>
-	<a href="https://github.com/MFerretti27/HomeFusion/commits/main/">
-		<img src="https://img.shields.io/github/last-commit/MFerretti27/HomeFusion/main?label=updated&amp;labelColor=black&amp;color=00A4DC" alt="Last commit on main">
-	</a>
-</p>
-
-<p align="center">
 	<a href="#install">Install</a> ·
 	<a href="#screenshots">Screenshots</a> ·
 	<a href="#settings">Settings</a> ·
