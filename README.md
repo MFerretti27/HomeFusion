@@ -27,7 +27,7 @@ Cards across all enabled HomeFusion rows coordinate artwork selection to maximiz
 ## Install
 
 1. Open **Dashboard > Plugins > Repositories** in Jellyfin.
-2. Add a repository named **HomeFusion** with this URL:
+2. Add a repository with this URL:
 
    ```text
    https://raw.githubusercontent.com/MFerretti27/JellyfinPluginManifest/main/manifest.json
