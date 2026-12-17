@@ -103,6 +103,7 @@
             var maxGenres = page.querySelector('#MaxGenres');
             var maxCollections = page.querySelector('#MaxCollections');
             var genreList = page.querySelector('#HiddenGenresList');
+            var hiddenCombinedSources = [];
             var combineGroups = [
                 { parent: 'Action', sources: ['Action', 'Action & Adventure', 'Adventure'] },
                 { parent: 'Science Fiction', sources: ['Science Fiction', 'Science-Fiction', 'Sci-Fi & Fantasy', 'Sci Fi'] },
@@ -122,10 +123,14 @@
                 });
                 Array.prototype.forEach.call(genreList.querySelectorAll('.checkboxContainer'), function (container) {
                     var input = container.querySelector('input');
-                    if (input && combinedSources.indexOf(input.value.toLowerCase()) >= 0) container.remove();
+                    if (input && combinedSources.indexOf(input.value.toLowerCase()) >= 0) {
+                        if (input.checked) hiddenCombinedSources.push(input.value);
+                        container.remove();
+                    }
                 });
             }
             function applyCombinePreset() {
+                hiddenCombinedSources = [];
                 combineGroups.forEach(function (group) {
                     setGenreHidden(group.parent, false);
                 });
@@ -133,7 +138,8 @@
             }
             function restoreIndividualGenres() {
                 var hidden = Array.prototype.map.call(
-                    genreList.querySelectorAll('input:checked'), function (input) { return input.value; }).join('|');
+                    genreList.querySelectorAll('input:checked'), function (input) { return input.value; })
+                    .concat(hiddenCombinedSources).join('|');
                 renderGenres(hidden);
             }
             function renderGenres(hidden) {

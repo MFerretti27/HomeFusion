@@ -706,6 +706,30 @@ test('saved genre combining is applied after genres load and before saving', asy
         form.submit({ preventDefault() {} });
         await new Promise(resolve => setImmediate(resolve));
         assert.equal(saved.HiddenGenres, combined ? 'Drama' : 'Action|Adventure|Drama');
+
+        const checkbox = elements.get('CombineSimilarGenres');
+        if (!combined) {
+            checkbox.checked = true;
+            checkbox.change();
+        }
+        elements.get('HiddenGenresList').querySelectorAll('input').find(input => input.value === 'Drama').checked = false;
+        checkbox.checked = false;
+        checkbox.change();
+        resolveGenres({ Items: ['Action', 'Adventure', 'Drama'].map(Name => ({ Name })) });
+        await new Promise(resolve => setImmediate(resolve));
+        assert.deepEqual(elements.get('HiddenGenresList').querySelectorAll('input').map(input => [input.value, input.checked]),
+            [['Action', false], ['Adventure', true], ['Drama', false]]);
+        form.submit({ preventDefault() {} });
+        await new Promise(resolve => setImmediate(resolve));
+        assert.equal(saved.HiddenGenres, 'Adventure');
+
+        checkbox.checked = true;
+        checkbox.change();
+        checkbox.checked = false;
+        checkbox.change();
+        resolveGenres({ Items: ['Action', 'Adventure', 'Drama'].map(Name => ({ Name })) });
+        await new Promise(resolve => setImmediate(resolve));
+        assert.equal(elements.get('HiddenGenresList').querySelectorAll('input').find(input => input.value === 'Adventure').checked, true);
     }
 });
 
