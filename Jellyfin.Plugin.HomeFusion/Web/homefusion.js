@@ -3,7 +3,7 @@
     'use strict';
 
     var ROW_ATTR = 'data-homefusion';
-    var cache = null;
+    var cache = new Map();
     var config = null;
 
     function api() { return window.ApiClient; }
@@ -20,21 +20,29 @@
             .then(function (c) { config = c; setTimeout(function () { config = null; }, 60 * 1000); return c; });
     }
 
+    function cacheItems(serverId, userId, types, load) {
+        var key = JSON.stringify([serverId, userId, types]);
+        if (cache.has(key)) return Promise.resolve(cache.get(key));
+        return load().then(function (res) {
+            var items = res.Items || [];
+            cache.set(key, items);
+            setTimeout(function () { cache.delete(key); }, 10 * 60 * 1000);
+            return items;
+        });
+    }
+
     function loadItems(includeMovies, includeSeries) {
-        var c = api();
-        return c.getItems(c.getCurrentUserId(), {
+        var c = api(), userId = c.getCurrentUserId();
+        var types = [includeMovies ? 'Movie' : null, includeSeries ? 'Series' : null].filter(Boolean).join(',') || 'Movie';
+        return cacheItems(c.serverId(), userId, types, function () { return c.getItems(userId, {
             Recursive: true,
-            IncludeItemTypes: [includeMovies ? 'Movie' : null, includeSeries ? 'Series' : null].filter(Boolean).join(',') || 'Movie',
+            IncludeItemTypes: types,
             Fields: 'Genres,CommunityRating,PremiereDate,ProductionYear',
             EnableImageTypes: 'Backdrop,Primary,Thumb',
             ImageTypeLimit: 1,
             EnableUserData: true,
             EnableTotalRecordCount: false
-        }).then(function (res) {
-            cache = res.Items || [];
-            setTimeout(function () { cache = null; }, 10 * 60 * 1000);
-            return cache;
-        });
+        }); });
     }
 
     function shuffle(a) {
@@ -50,8 +58,8 @@
         if (!config.Rows.some(function (r) { return r.Key === 'collections' && r.Enabled; })) {
             return Promise.resolve([]);
         }
-        var c = api();
-        return c.getItems(c.getCurrentUserId(), {
+        var c = api(), userId = c.getCurrentUserId();
+        return cacheItems(c.serverId(), userId, 'BoxSet', function () { return c.getItems(userId, {
             Recursive: true,
             IncludeItemTypes: 'BoxSet',
             SortBy: 'SortName',
@@ -60,7 +68,7 @@
             EnableImageTypes: 'Backdrop,Primary,Thumb',
             ImageTypeLimit: 1,
             EnableTotalRecordCount: false
-        }).then(function (res) { return res.Items || []; });
+        }); });
     }
 
     function landscapeImage(item, width) {

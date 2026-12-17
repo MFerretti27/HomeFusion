@@ -78,9 +78,9 @@ function setup({ enabled = true, randomize = false, collections = [], items = []
         findSections = function () { return testSections; };
         applyTweaks = function () {};
         injectStyles = function () {};
-        globalThis.client = { loadCollections, collectionCategories, genreCategories, rowElement, openCategory, openCategoryGrid, tryInject, placeRow };
+        globalThis.client = { loadItems, loadCollections, collectionCategories, genreCategories, rowElement, openCategory, openCategoryGrid, tryInject, placeRow };
     })();`, context);
-    return { client: context.client, calls, rows, overlays, errors, cfg, timers, windowListeners };
+    return { client: context.client, api: context.window.ApiClient, calls, rows, overlays, errors, cfg, timers, windowListeners };
 }
 
 const collections = [
@@ -486,6 +486,42 @@ test('empty or disabled collections do not create an empty section', async () =>
         assert.deepEqual(errors, []);
         assert.equal(rows.length, 0);
     }
+});
+
+test('empty item and collection loads are reused until their cache expires', async () => {
+    const { client, calls, rows, errors, cfg, timers } = setup({
+        otherRows: ['genres', 'ratings', 'release'].map(Key => ({ Key, Enabled: true }))
+    });
+    Object.assign(cfg, {
+        GenreIncludeMovies: true, RatingIncludeMovies: true, ReleaseIncludeSeries: true
+    });
+    client.tryInject();
+    await new Promise(resolve => setImmediate(resolve));
+    client.tryInject();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(errors, []);
+    assert.equal(rows.length, 0);
+    assert.deepEqual(calls.map(call => call.options.IncludeItemTypes), ['Movie', 'Series', 'BoxSet']);
+    timers.forEach(callback => callback());
+    client.tryInject();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(calls.map(call => call.options.IncludeItemTypes),
+        ['Movie', 'Series', 'BoxSet', 'Movie', 'Series', 'BoxSet']);
+});
+
+test('item caches are isolated by server and user and failed loads are retried', async () => {
+    let attempts = 0;
+    const { client, api, calls } = setup({
+        itemRequest: () => ++attempts === 1 ? Promise.reject(new Error('unavailable')) : Promise.resolve({ Items: [] })
+    });
+    await assert.rejects(client.loadItems(true, false), /unavailable/);
+    await client.loadItems(true, false);
+    await client.loadItems(true, false);
+    api.getCurrentUserId = () => 'another-user';
+    await client.loadItems(true, false);
+    api.serverId = () => 'another-server';
+    await client.loadItems(true, false);
+    assert.deepEqual(calls.map(call => call.user), ['user', 'user', 'another-user', 'another-user']);
 });
 
 test('other rows still render when the user has no collections', async () => {
