@@ -3,7 +3,7 @@
     'use strict';
 
     var ROW_ATTR = 'data-homefusion';
-    var cache = null;
+    var cache = new Map();
     var config = null;
 
     function api() { return window.ApiClient; }
@@ -20,22 +20,29 @@
             .then(function (c) { config = c; setTimeout(function () { config = null; }, 60 * 1000); return c; });
     }
 
-    function loadItems() {
-        if (cache) return Promise.resolve(cache);
-        var c = api();
-        return c.getItems(c.getCurrentUserId(), {
+    function cacheItems(serverId, userId, types, load) {
+        var key = JSON.stringify([serverId, userId, types]);
+        if (cache.has(key)) return Promise.resolve(cache.get(key));
+        return load().then(function (res) {
+            var items = res.Items || [];
+            cache.set(key, items);
+            setTimeout(function () { cache.delete(key); }, 10 * 60 * 1000);
+            return items;
+        });
+    }
+
+    function loadItems(includeMovies, includeSeries) {
+        var c = api(), userId = c.getCurrentUserId();
+        var types = [includeMovies ? 'Movie' : null, includeSeries ? 'Series' : null].filter(Boolean).join(',') || 'Movie';
+        return cacheItems(c.serverId(), userId, types, function () { return c.getItems(userId, {
             Recursive: true,
-            IncludeItemTypes: [config.IncludeMovies ? 'Movie' : null, config.IncludeSeries ? 'Series' : null].filter(Boolean).join(',') || 'Movie',
+            IncludeItemTypes: types,
             Fields: 'Genres,CommunityRating,PremiereDate,ProductionYear',
             EnableImageTypes: 'Backdrop,Primary,Thumb',
             ImageTypeLimit: 1,
             EnableUserData: true,
             EnableTotalRecordCount: false
-        }).then(function (res) {
-            cache = res.Items || [];
-            setTimeout(function () { cache = null; }, 10 * 60 * 1000);
-            return cache;
-        });
+        }); });
     }
 
     function shuffle(a) {
@@ -51,8 +58,8 @@
         if (!config.Rows.some(function (r) { return r.Key === 'collections' && r.Enabled; })) {
             return Promise.resolve([]);
         }
-        var c = api();
-        return c.getItems(c.getCurrentUserId(), {
+        var c = api(), userId = c.getCurrentUserId();
+        return cacheItems(c.serverId(), userId, 'BoxSet', function () { return c.getItems(userId, {
             Recursive: true,
             IncludeItemTypes: 'BoxSet',
             SortBy: 'SortName',
@@ -61,7 +68,7 @@
             EnableImageTypes: 'Backdrop,Primary,Thumb',
             ImageTypeLimit: 1,
             EnableTotalRecordCount: false
-        }).then(function (res) { return res.Items || []; });
+        }); });
     }
 
     function landscapeImage(item, width) {
@@ -145,9 +152,26 @@
 
     function genreCategories(items) {
         var map = {};
+        var combineGroups = config.CombineSimilarGenres ? [
+            { parent: 'Action', sources: ['Action', 'Action & Adventure', 'Adventure'] },
+            { parent: 'Science Fiction', sources: ['Science Fiction', 'Science-Fiction', 'Sci-Fi & Fantasy', 'Sci Fi'] },
+            { parent: 'War', sources: ['War', 'War & Politics'] }
+        ] : [];
+        function combinedGenre(name) {
+            var lower = name.toLowerCase();
+            for (var i = 0; i < combineGroups.length; i++) {
+                var group = combineGroups[i];
+                if (group.sources.some(function (source) { return source.toLowerCase() === lower; })) return group.parent;
+            }
+            return name;
+        }
         items.forEach(function (i) {
             (i.Genres || []).filter(function (g, n, a) { return a.indexOf(g) === n; })
-                .forEach(function (g) { (map[g] = map[g] || []).push(i); });
+                .forEach(function (g) {
+                    var name = combinedGenre(g);
+                    var list = map[name] = map[name] || [];
+                    if (list.indexOf(i) < 0) list.push(i);
+                });
         });
         var hidden = (config.HiddenGenres || '').toLowerCase().split('|').filter(Boolean);
         var names = Object.keys(map)
@@ -227,16 +251,23 @@
     function rowElement(key, title, cats, images) {
         images = images || categoryImages(cats);
         var hideCounts = config && config.HideTitleCounts;
+        if (config && key === 'genres') hideCounts = config.HideGenreTitleCounts != null ? config.HideGenreTitleCounts : hideCounts;
+        if (config && key === 'ratings') hideCounts = config.HideRatingTitleCounts != null ? config.HideRatingTitleCounts : hideCounts;
+        if (config && key === 'release') hideCounts = config.HideReleaseTitleCounts != null ? config.HideReleaseTitleCounts : hideCounts;
+        if (config && key === 'collections') hideCounts = config.HideCollectionTitleCounts != null ? config.HideCollectionTitleCounts : hideCounts;
         var maxCollections = config && config.MaxCollections;
+        var maxGenres = config && config.MaxGenres;
         var visibleCats = key === 'collections' && Number.isInteger(maxCollections) && maxCollections > 0 ?
-            cats.slice(0, maxCollections) : cats;
+            cats.slice(0, maxCollections) :
+            key === 'genres' && Number.isInteger(maxGenres) && maxGenres > 0 ?
+                cats.slice(0, maxGenres) : cats;
         var section = document.createElement('div');
         section.className = 'verticalSection hf-section';
         section.setAttribute(ROW_ATTR, key);
         section.innerHTML =
             '<div class="sectionTitleContainer sectionTitleContainer-cards padded-left">' +
-            (key === 'collections' ?
-                '<button type="button" is="emby-button" class="button-flat button-flat-mini sectionTitleTextButton hf-view-all" title="View all collections" aria-label="View all collections">' +
+            (key === 'collections' || key === 'genres' ?
+                '<button type="button" is="emby-button" class="button-flat button-flat-mini sectionTitleTextButton hf-view-all" title="View all ' + (key === 'genres' ? 'genres' : 'collections') + '" aria-label="View all ' + (key === 'genres' ? 'genres' : 'collections') + '">' +
                 '<h2 class="sectionTitle sectionTitle-cards">' + esc(title) + '</h2>' +
                 '<span class="material-icons chevron_right" aria-hidden="true"></span></button>' :
                 '<h2 class="sectionTitle sectionTitle-cards">' + esc(title) + '</h2>') +
@@ -246,14 +277,15 @@
             visibleCats.map(function (cat, idx) { return cardHtml(cat, idx, images[idx], key === 'collections', hideCounts); }).join('') +
             '</div></div>';
         section.addEventListener('click', function (e) {
-            if (key === 'collections') {
+            if (key === 'collections' || key === 'genres') {
                 if (e.target.closest('.hf-view-all')) {
                     e.preventDefault();
                     e.stopPropagation();
-                    openCollections(title, cats, images, hideCounts);
+                    openCategoryGrid(title, cats, images, hideCounts, key === 'collections');
+                    return;
                 }
-                return;
             }
+            if (key === 'collections') return;
             var card = e.target.closest('[data-hf-index]');
             if (!card) return;
             e.preventDefault();
@@ -265,7 +297,7 @@
         return section;
     }
 
-    function openCollections(title, collections, images, hideCounts) {
+    function openCategoryGrid(title, categories, images, hideCounts, portrait) {
         var overlay = document.createElement('div');
         overlay.className = 'hf-overlay';
         overlay.innerHTML =
@@ -273,13 +305,22 @@
             '<span class="material-icons arrow_back" aria-hidden="true"></span></button>' +
             '<h2 class="sectionTitle">' + esc(title) + '</h2></div>' +
             '<div is="emby-itemscontainer" class="hf-grid itemsContainer vertical-wrap padded-left padded-right">' +
-            collections.map(function (collection, index) {
-                return cardHtml(collection, index, images[index], true, hideCounts);
+            categories.map(function (category, index) {
+                return cardHtml(category, index, images[index], portrait, hideCounts);
             }).join('') +
             '</div>';
         function close() { overlay.remove(); window.removeEventListener('hashchange', close); }
         overlay.querySelector('.hf-close').addEventListener('click', close);
         overlay.querySelector('.hf-grid').addEventListener('click', function (e) {
+            var card = e.target.closest('[data-hf-index]');
+            if (!portrait && card) {
+                e.preventDefault();
+                e.stopPropagation();
+                var index = parseInt(card.getAttribute('data-hf-index'), 10);
+                var category = categories[index];
+                if (category) openCategory(title + ': ' + category.name, category.items);
+                return;
+            }
             if (e.target.closest('a')) setTimeout(close, 0);
         }, true);
         window.addEventListener('hashchange', close);
@@ -540,6 +581,7 @@
     }
 
     var building = false;
+    var loadingConfig = false;
 
     function findSections() {
         var home = document.querySelector('#indexPage:not(.hide) #homeTab:not(.hide)') ||
@@ -592,9 +634,26 @@
 
     function tryInject() {
         var c = api();
-        if (building || !c || !c.getCurrentUserId || !c.getCurrentUserId() || !c.accessToken || !c.accessToken()) return;
-        applyTweaks();
-        markMovieYears();
+        if (building || loadingConfig || !c || !c.getCurrentUserId || !c.getCurrentUserId() || !c.accessToken || !c.accessToken()) return;
+        loadingConfig = true;
+        loadConfig().then(function (cfg) {
+            loadingConfig = false;
+            if (!cfg.Enabled) {
+                document.querySelectorAll('[' + ROW_ATTR + ']').forEach(function (row) { row.remove(); });
+                var style = document.getElementById('hf-tweaks');
+                if (style) style.remove();
+                var injected = document.getElementById('hf-styles');
+                if (injected) injected.remove();
+                return;
+            }
+            applyTweaks();
+            markMovieYears();
+            injectConfiguredRows();
+        }, function () { loadingConfig = false; });
+    }
+
+    function injectConfiguredRows() {
+        var c = api();
         var sections = findSections();
         markMyMediaSections(sections);
         if (!sections || sections.querySelector('[' + ROW_ATTR + ']')) return;
@@ -604,16 +663,37 @@
         building = true;
         injectStyles();
         loadConfig().then(function () {
-            var needsItems = config.Rows.some(function (r) { return r.Enabled && r.Key !== 'collections' && builders[r.Key]; });
-            return Promise.all([needsItems ? loadItems() : Promise.resolve([]), loadCollections()]);
+            if (!config.Enabled) {
+                document.querySelectorAll('[' + ROW_ATTR + ']').forEach(function (row) { row.remove(); });
+                building = false;
+                return Promise.resolve([[], []]);
+            }
+            var enabled = config.Rows.filter(function (r) { return r.Enabled && builders[r.Key]; });
+            var itemKeys = enabled.map(function (r) { return r.Key; }).filter(function (key) { return key !== 'collections'; });
+            var uniqueKeys = itemKeys.filter(function (key, index) { return itemKeys.indexOf(key) === index; });
+            var loadsByFilter = {};
+            var itemLoads = uniqueKeys.map(function (key) {
+                var prefix = key === 'genres' ? 'Genre' : key === 'ratings' ? 'Rating' : 'Release';
+                var movies = !!config[prefix + 'IncludeMovies'];
+                var series = !!config[prefix + 'IncludeSeries'];
+                var filter = movies + ',' + series;
+                if (!loadsByFilter[filter]) loadsByFilter[filter] = loadItems(movies, series);
+                return loadsByFilter[filter];
+            });
+            return Promise.all([Promise.all(itemLoads).then(function (sets) {
+                var map = {};
+                uniqueKeys.forEach(function (key, index) { map[key] = sets[index]; });
+                return map;
+            }), loadCollections()]);
         }).then(function (results) {
-            var items = results[0], collections = results[1];
+            var itemsByKey = results[0], collections = results[1];
             if (sections.querySelector('[' + ROW_ATTR + ']')) return;
             var rows = [];
             config.Rows.forEach(function (r) {
                 var b = builders[r.Key];
                 if (!r.Enabled || !b) return;
-                var cats = b.build(r.Key === 'collections' ? collections : items).filter(function (cat) { return cat.items.length; });
+                var source = r.Key === 'collections' ? collections : (itemsByKey[r.Key] || []);
+                var cats = b.build(source).filter(function (cat) { return cat.items.length; });
                 if (!cats.length) return;
                 rows.push({ key: r.Key, title: b.title, cats: cats, position: r.Position || 'bottom' });
             });
