@@ -127,8 +127,8 @@ jobs:
           gh release upload "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --clobber \
             "artifacts/HomeFusion_${RELEASE_VERSION}.zip" artifacts/manifest.json \
             Jellyfin.Plugin.HomeFusion/Web/homefusion.js assets/homefusion.png
-          printf '\n## Install in Jellyfin\n\nAdd this repository URL under Dashboard → Plugins → Repositories:\n\nhttps://github.com/%s/releases/latest/download/manifest.json\n\nThen install HomeFusion from the plugin catalog and restart Jellyfin. The plugin automatically injects its Genres, Ratings and Release Date rows into the Jellyfin Web home screen. Configure them under Dashboard → Home Fusion.\n\nTargets Jellyfin 12.4 / .NET 10. Native clients are not modified. See https://github.com/%s#readme for details.\n' \
-            "$GITHUB_REPOSITORY" "$GITHUB_REPOSITORY" > artifacts/install-notes.md
+          printf '\n## Install in Jellyfin\n\nAdd this repository URL under Dashboard → Plugins → Repositories:\n\nhttps://raw.githubusercontent.com/MFerretti27/JellyfinPluginManifest/main/manifest.json\n\nThen install HomeFusion from the plugin catalog and restart Jellyfin. The plugin automatically injects its Genres, Ratings and Release Date rows into the Jellyfin Web home screen. Configure them under Dashboard → Home Fusion.\n\nTargets Jellyfin 12.4 / .NET 10. Native clients are not modified. See https://github.com/%s#readme for details.\n' \
+            "$GITHUB_REPOSITORY" > artifacts/install-notes.md
           gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json body --jq '.body' > artifacts/release-notes.md
           cat artifacts/install-notes.md >> artifacts/release-notes.md
           gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
