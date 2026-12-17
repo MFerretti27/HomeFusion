@@ -15,12 +15,26 @@
 </p>
 
 <p align="center">
-  <a href="#installation">Installation</a> ·
-  <a href="#using-homefusion">Using HomeFusion</a> ·
-  <a href="#screenshots">Screenshots</a> ·
-  <a href="#settings">Settings</a> ·
-  <a href="#common-questions">Common questions</a> ·
-  <a href="#building-from-source">Building from source</a>
+	<img src="https://img.shields.io/badge/Jellyfin-12.4-AA5CC3?logo=jellyfin&amp;logoColor=white&amp;labelColor=black" alt="Targets Jellyfin 12.4">
+	<img src="https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&amp;logoColor=white&amp;labelColor=black" alt="Built for .NET 10">
+	<a href="https://github.com/MFerretti27/HomeFusion/actions/workflows/ci.yml">
+		<img src="https://img.shields.io/github/actions/workflow/status/MFerretti27/HomeFusion/ci.yml?branch=main&amp;label=checks&amp;logo=github&amp;labelColor=black" alt="Checks on main">
+	</a>
+	<a href="https://github.com/MFerretti27/HomeFusion/releases">
+		<img src="https://img.shields.io/github/downloads/MFerretti27/HomeFusion/total?label=downloads&amp;logo=github&amp;labelColor=black&amp;color=00B3A4" alt="Total GitHub release downloads">
+	</a>
+	<a href="https://github.com/MFerretti27/HomeFusion/commits/main/">
+		<img src="https://img.shields.io/github/last-commit/MFerretti27/HomeFusion/main?label=updated&amp;labelColor=black&amp;color=00A4DC" alt="Last commit on main">
+	</a>
+</p>
+
+<p align="center">
+	<a href="#install">Install</a> ·
+	<a href="#screenshots">Screenshots</a> ·
+	<a href="#settings">Settings</a> ·
+	<a href="#development">Development</a> ·
+	<a href="#recommended-plugins">Recommended plugins</a> ·
+	<a href="#support">Support</a>
 </p>
 
 ## Using HomeFusion
@@ -152,21 +166,21 @@ dotnet test tests/HomeFusion.Tests/HomeFusion.Tests.csproj
 npm run build:plugin
 ```
 
-The packaged archive is written to `artifacts/`. The plugin DLL is built at:
-
-```text
-Jellyfin.Plugin.HomeFusion/bin/Release/net10.0/Jellyfin.Plugin.HomeFusion.dll
-```
-
 ## Recommended plugins
 
 After using Jellyfin for more than seven years, here are some community plugins and projects I recommend for customizing your setup:
 
 - [StudioHubs](https://github.com/MFerretti27/StudioHubs)
 - [DailySpotlight](https://github.com/MFerretti27/DailySpotlight)
+- [HomeFusion](https://github.com/MFerretti27/HomeFusion)
 - [Jellyfin Enhanced Search](https://github.com/MFerretti27/JellyfinEnhancedSearch)
 - [Jellyfin Enhanced](https://github.com/n00bcodr/Jellyfin-Enhanced/blob/main/README.md)
 - [Discord Notifier](https://github.com/cedev-1/jellyfin-plugin-DiscordNotifier)
 
 List of known other Great Plugins:
 [awesome-jellyfin](https://github.com/awesome-jellyfin/awesome-jellyfin)
+
+## Support
+
+- **Issues:** [GitHub Issues](../../issues)
+- **Community:** [Jellyfin Forums](https://forum.jellyfin.org/)

@@ -152,8 +152,8 @@ export function createManifest({ repository, tag, archiveName, archiveBytes, pro
     return [{
         guid: '8c6f0a52-3b5e-4d8a-9a3e-6a1f2b7c4d10',
         name: 'HomeFusion',
-        description: 'Adds configurable Genres, Ratings, Release Date and Collections rows to the Jellyfin Web home screen. Report issues or recommend improvements on <a href="https://github.com/MFerretti27/HomeFusion/issues">GitHub</a>. <br><br>Other recommended plugins: <a href="https://github.com/MFerretti27/StudioHubs">StudioHubs</a>, <a href="https://github.com/MFerretti27/DailySpotlight">DailySpotlight</a>, and <a href="https://github.com/MFerretti27/JellyfinEnhancedSearch">Jellyfin Enhanced Search</a>.',
-        overview: 'Customize your Jellyfin Web home screen with configurable card rows.',
+        description: 'Adds configurable Genres, Ratings, Release Date and Collections rows to the Jellyfin Web home screen. Report issues or recommend improvements on <a href="https://github.com/MFerretti27/HomeFusion/issues">GitHub</a>.<br><br>Other recommended plugins: <a href="https://github.com/MFerretti27/StudioHubs">StudioHubs</a>, <a href="https://github.com/MFerretti27/DailySpotlight">DailySpotlight</a>, and <a href="https://github.com/MFerretti27/JellyfinEnhancedSearch">Jellyfin Enhanced Search</a>.',
+        overview: 'Browse your library by genre, rating, release date and collection from Home.',
         owner: repository.split('/')[0],
         category: 'General',
         imageUrl: `https://github.com/${repository}/releases/download/${tag}/homefusion.png`,
