@@ -13,7 +13,7 @@
 	</a>
 </p>
 
-Jellyfin 12.4 plugin that adds four configurable card rows to the Jellyfin Web home screen:
+Jellyfin that adds four configurable card rows to the Jellyfin Web home screen:
 
 - **Genres** – one card per genre (Action, Comedy, Romance, …), sorted by item count.
 - **Ratings** – Top 50, 8–10 Stars, 7 Stars, 6 Stars, 5 Stars, … (community rating).
@@ -26,13 +26,16 @@ Cards across all enabled HomeFusion rows coordinate artwork selection to maximiz
 
 ## Install
 
-Add this repository URL under **Dashboard → Plugins → Repositories**:
+1. Open **Dashboard > Plugins > Repositories** in Jellyfin.
+2. Add a repository named **HomeFusion** with this URL:
 
-```
-https://github.com/MFerretti27/HomeFusion/releases/latest/download/manifest.json
-```
+   ```text
+   https://raw.githubusercontent.com/MFerretti27/JellyfinPluginManifest/main/manifest.json
+   ```
 
-Install **HomeFusion** from the catalog and restart Jellyfin. The client script is injected into the web client's `index.html` response automatically (no file writes needed).
+3. Open **Catalog**, find **HomeFusion**, and install it.
+4. Restart Jellyfin, refresh Jellyfin Web, and open Home.
+5. Open **Dashboard > Plugins > HomeFusion** to configure it.
 
 ## Screenshots
 <p align="center">
